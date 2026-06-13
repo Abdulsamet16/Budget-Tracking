@@ -1,0 +1,821 @@
+/* ============================================================
+   BÜTÇE TAKİP — style.css
+   Aşama 1: Tam tasarım sistemi
+   Yazar: Kıdemli Frontend Geliştirici
+   ============================================================ */
+
+
+/* ────────────────────────────────────────────────────────────
+   1. TASARIM TOKEN SİSTEMİ (CSS Custom Properties)
+   Tüm renkler, boşluklar ve geçişler buradan yönetilir.
+   ──────────────────────────────────────────────────────────── */
+:root {
+  /* Renk Paleti */
+  --bg-base:        #0F172A;   /* En derin zemin — navy */
+  --bg-surface:     #1E293B;   /* Kart / panel arka planı */
+  --bg-elevated:    #263449;   /* Input, hover arka planları */
+  --border-subtle:  #334155;   /* İnce kenarlıklar */
+
+  --text-primary:   #F1F5F9;   /* Ana metin */
+  --text-muted:     #94A3B8;   /* İkincil / açıklama metni */
+  --text-faint:     #475569;   /* En soluk metin, placeholder */
+
+  --accent-blue:    #38BDF8;   /* Vurgu / buton */
+  --accent-blue-dim:#0EA5E9;   /* Buton hover */
+
+  --income-color:   #34D399;   /* Gelir — yeşil */
+  --income-bg:      rgba(52, 211, 153, 0.08);
+  --expense-color:  #F87171;   /* Gider — kırmızı */
+  --expense-bg:     rgba(248, 113, 113, 0.08);
+  --balance-pos:    #34D399;   /* Pozitif bakiye */
+  --balance-neg:    #F87171;   /* Negatif bakiye */
+
+  /* Kategori Renkleri (grafik + sol çizgi) */
+  --cat-gida:       #FB923C;   /* Gıda — turuncu */
+  --cat-eglence:    #A78BFA;   /* Eğlence — mor */
+  --cat-fatura:     #38BDF8;   /* Fatura — mavi */
+  --cat-maas:       #34D399;   /* Maaş — yeşil */
+  --cat-diger:      #94A3B8;   /* Diğer — gri */
+
+  /* Tipografi */
+  --font-ui:        'Inter', system-ui, sans-serif;
+  --font-mono:      'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Boşluk Sistemi (4px tabanlı) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* Köşe yarıçapları */
+  --radius-sm:  6px;
+  --radius-md:  12px;
+  --radius-lg:  16px;
+  --radius-xl:  24px;
+
+  /* Gölgeler */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow-btn:  0 2px 12px rgba(56, 189, 248, 0.25);
+
+  /* Animasyon */
+  --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   2. RESET & TEMEL STİLLER
+   ──────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-ui);
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+ul { list-style: none; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+input, select { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+
+/* ────────────────────────────────────────────────────────────
+   3. HEADER
+   ──────────────────────────────────────────────────────────── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--sp-4) var(--sp-6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Logo */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+.logo-icon {
+  color: var(--accent-blue);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.logo-text {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.logo-text strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Tarih */
+.header-date {
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   4. ANA SAYFA LAYOUT
+   ──────────────────────────────────────────────────────────── */
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--sp-8) var(--sp-6) var(--sp-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   5. ÖZET KARTLARI
+   ──────────────────────────────────────────────────────────── */
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-5);
+}
+
+/* Temel kart stili */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Kart üst çizgisi (signature element) */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.card--income::before  { background: var(--income-color); }
+.card--expense::before { background: var(--expense-color); }
+.card--balance::before { background: var(--accent-blue); }
+
+/* Kart etiket satırı */
+.card-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: var(--sp-3);
+}
+
+/* Renkli nokta */
+.card-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.card-dot--income  { background: var(--income-color);  box-shadow: 0 0 6px var(--income-color); }
+.card-dot--expense { background: var(--expense-color); box-shadow: 0 0 6px var(--expense-color); }
+.card-dot--balance { background: var(--accent-blue);   box-shadow: 0 0 6px var(--accent-blue); }
+
+/* Para tutarı */
+.card-amount {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: var(--sp-2);
+}
+
+.card--income  .card-amount { color: var(--income-color); }
+.card--expense .card-amount { color: var(--expense-color); }
+
+/* Net bakiye dinamik rengi (JS tarafından --balance-state set edilir) */
+.card-amount--balance {
+  color: var(--balance-pos); /* Varsayılan: pozitif */
+  transition: color var(--transition);
+}
+
+/* Negatif bakiye — JS bu sınıfı ekleyecek */
+.card--balance.is-negative .card-amount--balance {
+  color: var(--balance-neg);
+}
+
+.card--balance.is-negative .card-dot--balance {
+  background: var(--balance-neg);
+  box-shadow: 0 0 6px var(--balance-neg);
+}
+
+.card--balance.is-negative::before {
+  background: var(--balance-neg);
+}
+
+/* Kart alt bilgi */
+.card-sub {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   6. PANEL (ortak kart wrapper)
+   ──────────────────────────────────────────────────────────── */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-card);
+}
+
+.panel-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  margin-bottom: var(--sp-5);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-5);
+}
+
+/* İşlem sayısı rozeti */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--sp-2);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   7. ORTA BÖLÜM: FORM + GEÇMİŞ (yan yana)
+   ──────────────────────────────────────────────────────────── */
+.middle-section {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   8. FORM STİLLERİ
+   ──────────────────────────────────────────────────────────── */
+.panel--form .panel-title {
+  margin-bottom: var(--sp-6);
+}
+
+/* Her form grubu */
+.form-group {
+  margin-bottom: var(--sp-5);
+}
+
+/* Etiket */
+.form-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--sp-2);
+}
+
+/* Metin / Sayı inputu */
+.form-input {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-3) var(--sp-4);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  -webkit-appearance: none;
+}
+
+.form-input::placeholder {
+  color: var(--text-faint);
+}
+
+/* Sayısal input: Mono font */
+.form-input--mono {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+/* Sayı input ok butonlarını gizle */
+.form-input[type="number"]::-webkit-outer-spin-button,
+.form-input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.form-input:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+
+/* Hata durumu */
+.form-input.is-error {
+  border-color: var(--expense-color);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12);
+}
+
+/* Hata mesajı */
+.form-error {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: 0.75rem;
+  color: var(--expense-color);
+  min-height: 1em; /* layout kaymasını önler */
+}
+
+/* Select wrapper (özel ok ikonu için) */
+.select-wrapper {
+  position: relative;
+}
+
+.select-wrapper::after {
+  content: '▾';
+  position: absolute;
+  right: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+  font-size: 0.85rem;
+}
+
+.form-select {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-3) var(--sp-4);
+  padding-right: var(--sp-10); /* ok ikonu için boşluk */
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-select:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+
+/* Select option arka planı (sistem rengi gerektirir) */
+.form-select option {
+  background: var(--bg-surface);
+}
+
+/* Gönder Butonu */
+.btn-submit {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  background: var(--accent-blue);
+  color: #0F172A;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-sm);
+  margin-top: var(--sp-2);
+  letter-spacing: 0.01em;
+  box-shadow: var(--shadow-btn);
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.btn-submit:hover {
+  background: var(--accent-blue-dim);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+}
+
+.btn-submit:active {
+  transform: translateY(0);
+}
+
+.btn-icon {
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   9. İŞLEM GEÇMİŞİ
+   ──────────────────────────────────────────────────────────── */
+.panel--history {
+  max-height: 520px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Boş durum */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-10) var(--sp-6);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+  margin-bottom: var(--sp-2);
+  opacity: 0.6;
+}
+
+.empty-sub {
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+
+/* İşlem listesi — kaydırılabilir */
+.tx-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-right: var(--sp-2); /* scrollbar boşluğu */
+
+  /* Özel scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+}
+
+.tx-list::-webkit-scrollbar        { width: 4px; }
+.tx-list::-webkit-scrollbar-track  { background: transparent; }
+.tx-list::-webkit-scrollbar-thumb  { background: var(--border-subtle); border-radius: 4px; }
+
+/* Her işlem satırı */
+.tx-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3) var(--sp-4);
+  position: relative;
+  overflow: hidden;
+  transition: background var(--transition), transform var(--transition);
+  animation: slideIn 250ms ease both;
+}
+
+.tx-item:hover {
+  background: #2d3f55;
+}
+
+/* Giriş animasyonu */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Çıkış animasyonu (JS ekleyecek) */
+.tx-item.is-removing {
+  animation: slideOut 220ms ease forwards;
+}
+
+@keyframes slideOut {
+  from { opacity: 1; transform: translateX(0);     max-height: 80px; }
+  to   { opacity: 0; transform: translateX(12px);  max-height: 0;   padding: 0; margin: 0; }
+}
+
+/* SOL RENK ÇUBUGU — Signature element: defter çizgisi estetiği */
+.tx-color-bar {
+  width: 4px;
+  min-width: 4px;
+  height: 36px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* Kategori renkleri — renk çubuğu */
+.tx-item[data-category="Gıda"]     .tx-color-bar { background: var(--cat-gida); }
+.tx-item[data-category="Eğlence"]  .tx-color-bar { background: var(--cat-eglence); }
+.tx-item[data-category="Fatura"]   .tx-color-bar { background: var(--cat-fatura); }
+.tx-item[data-category="Maaş"]     .tx-color-bar { background: var(--cat-maas); }
+.tx-item[data-category="Diğer"]    .tx-color-bar { background: var(--cat-diger); }
+
+/* İşlem metni alanı */
+.tx-info {
+  flex: 1;
+  min-width: 0; /* text-overflow için */
+}
+
+.tx-name {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-meta {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  margin-top: 1px;
+}
+
+/* Tutar */
+.tx-amount {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tx-amount--gelir { color: var(--income-color); }
+.tx-amount--gider { color: var(--expense-color); }
+
+/* Sil Butonu */
+.tx-delete {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-faint);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  transition: color var(--transition), background var(--transition);
+}
+
+.tx-delete:hover {
+  color: var(--expense-color);
+  background: var(--expense-bg);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   10. GRAFİK BÖLÜMÜ — 3'lü grid
+   ──────────────────────────────────────────────────────────── */
+
+/* 3 grafik yan yana grid */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+.panel--chart {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-sub {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  margin-top: calc(var(--sp-5) * -1);
+  margin-bottom: var(--sp-5);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Grafik boş durumu */
+.chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-10) 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* Donut canvas sarmalayıcı */
+.chart-wrap--donut {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  margin: 0 auto;
+}
+
+/* Sütun grafik sarmalayıcı — tam genişlik, sabit yükseklik */
+.chart-wrap--bar {
+  position: relative;
+  width: 100%;
+  height: 260px;
+}
+
+.chart-wrap--donut canvas,
+.chart-wrap--bar canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   11. TOAST BİLDİRİM
+   ──────────────────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: var(--sp-6);
+  right: var(--sp-6);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3) var(--sp-5);
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--transition), transform var(--transition);
+  z-index: 200;
+  max-width: 320px;
+}
+
+/* JS bu sınıfı ekler */
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast.toast--success { border-left: 4px solid var(--income-color); }
+.toast.toast--error   { border-left: 4px solid var(--expense-color); }
+.toast.toast--info    { border-left: 4px solid var(--accent-blue); }
+
+
+/* ────────────────────────────────────────────────────────────
+   12. RESPONSIVE TASARIM
+   ──────────────────────────────────────────────────────────── */
+
+/* Orta ekranlar: tablet */
+@media (max-width: 1024px) {
+  .middle-section {
+    grid-template-columns: 1fr;
+  }
+
+  .panel--history {
+    max-height: 400px;
+  }
+
+  /* Tablet: 3 → 2 sütun */
+  .charts-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Üçüncü grafik tam genişlik */
+  .charts-grid .panel--chart:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Küçük ekranlar: mobil */
+@media (max-width: 768px) {
+  .app-main {
+    padding: var(--sp-5) var(--sp-4) var(--sp-10);
+    gap: var(--sp-5);
+  }
+
+  .summary-cards {
+    grid-template-columns: 1fr;
+    gap: var(--sp-4);
+  }
+
+  .card-amount {
+    font-size: 1.4rem;
+  }
+
+  .header-inner {
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .header-date {
+    display: none;
+  }
+
+  /* Mobil: tek sütun */
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-grid .panel--chart:last-child {
+    grid-column: auto;
+  }
+
+  .chart-wrap--donut {
+    width: 220px;
+    height: 220px;
+  }
+
+  .chart-wrap--bar {
+    height: 220px;
+  }
+
+  .toast {
+    left: var(--sp-4);
+    right: var(--sp-4);
+    bottom: var(--sp-4);
+  }
+}
+
+/* Çok küçük ekranlar */
+@media (max-width: 480px) {
+  .panel {
+    padding: var(--sp-4);
+  }
+
+  .btn-submit {
+    padding: var(--sp-3) var(--sp-4);
+  }
+}
+
+/* Hareket hassasiyeti — animasyonları azalt */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

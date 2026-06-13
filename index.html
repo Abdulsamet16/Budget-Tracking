@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bütçe Takip</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- =============================================
+       HEADER
+  ============================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">Bütçe<strong>Takip</strong></span>
+      </div>
+      <span class="header-date" id="headerDate"></span>
+    </div>
+  </header>
+
+  <!-- =============================================
+       ANA İÇERİK ALANI
+  ============================================= -->
+  <main class="app-main">
+
+    <!-- --- ÖZET KARTLARI (3 adet) --- -->
+    <section class="summary-cards" aria-label="Finansal özet">
+
+      <!-- Toplam Gelir Kartı -->
+      <div class="card card--income">
+        <div class="card-label">
+          <span class="card-dot card-dot--income"></span>
+          Toplam Gelir
+        </div>
+        <div class="card-amount" id="totalIncome">₺0,00</div>
+        <div class="card-sub" id="incomeCount">0 işlem</div>
+      </div>
+
+      <!-- Toplam Gider Kartı -->
+      <div class="card card--expense">
+        <div class="card-label">
+          <span class="card-dot card-dot--expense"></span>
+          Toplam Gider
+        </div>
+        <div class="card-amount" id="totalExpense">₺0,00</div>
+        <div class="card-sub" id="expenseCount">0 işlem</div>
+      </div>
+
+      <!-- Net Bakiye Kartı -->
+      <div class="card card--balance" id="balanceCard">
+        <div class="card-label">
+          <span class="card-dot card-dot--balance" id="balanceDot"></span>
+          Net Bakiye
+        </div>
+        <div class="card-amount card-amount--balance" id="netBalance">₺0,00</div>
+        <div class="card-sub" id="balanceStatus">Henüz işlem yok</div>
+      </div>
+
+    </section>
+
+    <!-- --- ORTA BÖLÜM: FORM + GEÇMİŞ --- -->
+    <section class="middle-section">
+
+      <!-- SOL: İşlem Ekleme Formu -->
+      <div class="panel panel--form">
+        <h2 class="panel-title">Yeni İşlem Ekle</h2>
+
+        <form id="transactionForm" novalidate>
+
+          <!-- İşlem Adı -->
+          <div class="form-group">
+            <label class="form-label" for="txName">İşlem Adı</label>
+            <input
+              class="form-input"
+              type="text"
+              id="txName"
+              placeholder="ör. Market alışverişi"
+              autocomplete="off"
+              maxlength="60"
+            />
+            <span class="form-error" id="nameError"></span>
+          </div>
+
+          <!-- Tutar -->
+          <div class="form-group">
+            <label class="form-label" for="txAmount">Tutar (₺)</label>
+            <input
+              class="form-input form-input--mono"
+              type="number"
+              id="txAmount"
+              placeholder="0,00"
+              min="0.01"
+              step="0.01"
+            />
+            <span class="form-error" id="amountError"></span>
+          </div>
+
+          <!-- İşlem Türü -->
+          <div class="form-group">
+            <label class="form-label" for="txType">İşlem Türü</label>
+            <div class="select-wrapper">
+              <select class="form-select" id="txType">
+                <option value="gelir">💚 Gelir</option>
+                <option value="gider">🔴 Gider</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Kategori -->
+          <div class="form-group">
+            <label class="form-label" for="txCategory">Kategori</label>
+            <div class="select-wrapper">
+              <select class="form-select" id="txCategory">
+                <option value="Gıda">🛒 Gıda</option>
+                <option value="Eğlence">🎮 Eğlence</option>
+                <option value="Fatura">⚡ Fatura</option>
+                <option value="Maaş">💼 Maaş</option>
+                <option value="Diğer">📦 Diğer</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Gönder Butonu -->
+          <button class="btn-submit" type="submit" id="submitBtn">
+            <span class="btn-icon">+</span>
+            İşlem Ekle
+          </button>
+
+        </form>
+      </div>
+
+      <!-- SAĞ: İşlem Geçmişi -->
+      <div class="panel panel--history">
+        <div class="panel-header">
+          <h2 class="panel-title">İşlem Geçmişi</h2>
+          <!-- İşlem sayısı rozeti -->
+          <span class="badge" id="txBadge">0</span>
+        </div>
+
+        <!-- Boş durum mesajı -->
+        <div class="empty-state" id="emptyState">
+          <span class="empty-icon">📋</span>
+          <p>Henüz işlem eklenmedi.</p>
+          <p class="empty-sub">İlk işlemini sol formu doldurarak ekleyebilirsin.</p>
+        </div>
+
+        <!-- İşlem listesi -->
+        <ul class="tx-list" id="txList" aria-label="İşlem listesi">
+          <!-- Her işlem JS tarafından buraya enjekte edilecek -->
+          <!--
+            Örnek yapı (JS'te oluşturulacak):
+            <li class="tx-item tx-item--gider" data-id="123">
+              <span class="tx-color-bar"></span>
+              <div class="tx-info">
+                <span class="tx-name">Market</span>
+                <span class="tx-meta">Gıda · 12 Haz 2026</span>
+              </div>
+              <span class="tx-amount tx-amount--gider">-₺150,00</span>
+              <button class="tx-delete" aria-label="Sil">✕</button>
+            </li>
+          -->
+        </ul>
+      </div>
+
+    </section>
+
+    <!-- --- ALT BÖLÜM: 3 GRAFİK --- -->
+    <section class="charts-grid" aria-label="Grafikler">
+
+      <!-- 1. Donut: Kategoriye göre gider dağılımı -->
+      <div class="panel panel--chart">
+        <h2 class="panel-title">Kategoriye Göre Gider Dağılımı</h2>
+        <p class="chart-sub">Donut grafik · Gider işlemleri</p>
+        <div class="chart-empty" id="chartEmpty">
+          <span class="empty-icon">🍩</span>
+          <p>En az bir gider işlemi ekleyin.</p>
+        </div>
+        <div class="chart-wrap chart-wrap--donut" id="chartWrap" style="display:none;">
+          <canvas id="expenseChart" aria-label="Gider donut grafiği" role="img"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. Sütun: Kategoriye göre gider sütun grafiği -->
+      <div class="panel panel--chart">
+        <h2 class="panel-title">Kategoriye Göre Gider Tutarları</h2>
+        <p class="chart-sub">Sütun grafik · Gider işlemleri</p>
+        <div class="chart-empty" id="barChartEmpty">
+          <span class="empty-icon">📊</span>
+          <p>En az bir gider işlemi ekleyin.</p>
+        </div>
+        <div class="chart-wrap chart-wrap--bar" id="barChartWrap" style="display:none;">
+          <canvas id="expenseBarChart" aria-label="Gider sütun grafiği" role="img"></canvas>
+        </div>
+      </div>
+
+      <!-- 3. Sütun: Gelir vs Gider karşılaştırması -->
+      <div class="panel panel--chart">
+        <h2 class="panel-title">Gelir / Gider Karşılaştırması</h2>
+        <p class="chart-sub">Sütun grafik · Tüm işlemler</p>
+        <div class="chart-empty" id="compareChartEmpty">
+          <span class="empty-icon">⚖️</span>
+          <p>En az bir işlem ekleyin.</p>
+        </div>
+        <div class="chart-wrap chart-wrap--bar" id="compareChartWrap" style="display:none;">
+          <canvas id="compareChart" aria-label="Gelir gider karşılaştırma grafiği" role="img"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- =============================================
+       TOAST BİLDİRİM (JS tarafından yönetilir)
+  ============================================= -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- Uygulama mantığı — Aşama 2'de eklenecek -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# IDEs and Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Extension / Tool Logs
+.history/
+*.log
+
+# Live Server / Preview configuration (if any)
+.live-server.json
