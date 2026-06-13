@@ -6,7 +6,7 @@ This project goes beyond basic DOM manipulation to master JavaScript data struct
 
 ---
 
-## **[Live Demo / Canlı Önizleme](https://budgettracking.netlify.app/)**
+## **[Live Demo / Canlı Önizleme](https://budgettrackings.netlify.app/)**
 
 ## 🚀 Features
 
